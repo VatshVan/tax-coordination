@@ -4,7 +4,7 @@ Python 3.12.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest                   # tests, about 20 seconds
+python -m pytest                   # tests, a few seconds
 python figures.py                  # every table, figure and number in the paper, from the saved results
 ```
 
