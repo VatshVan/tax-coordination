@@ -41,7 +41,11 @@ plt.rcParams.update(
         'grid.linewidth': 0.6,
     }
 )
-BLUE, ORANGE, GREEN, GREY, INK = '#0072B2', '#D55E00', '#009E73', '#6B6B6B', '#222222'
+# Aubergine, gold and teal: distinct under colour-blindness, and the first two in greyscale
+FIRST, SECOND, THIRD, GREY, INK = '#55265C', '#B98324', '#4A8C8C', '#6B6B6B', '#222222'
+RAMP = mpl.colors.LinearSegmentedColormap.from_list(
+    'aubergine', ['#FBF8FB', '#D9C6DC', '#9F78A5', '#55265C', '#35143B']
+)
 WAGES, GAINS = (20000, 55000, 90000, 130000, 185000, 250000), (30000, 75000, 150000, 225000)
 comma = mpl.ticker.FuncFormatter(lambda v, _: f'{v:,.0f}'.replace('-', '−'))
 
@@ -448,10 +452,10 @@ def arr(p, q):
 
 
 box(1, 14, 25, 15, 'One portfolio\nto replace', GREY, '#F5F5F5')
-box(38, 26, 28, 13, 'Household tax\n(brackets)', BLUE, '#EAF3F9')
-box(38, 4, 28, 13, 'Matched flat tax\n(no brackets)', ORANGE, '#FCEFE7')
-box(77, 26, 22, 13, 'Gain from\ncoordination', BLUE)
-box(77, 4, 22, 13, 'Gain from\ncoordination', ORANGE)
+box(38, 26, 28, 13, 'Household tax\n(brackets)', FIRST, '#F3EDF4')
+box(38, 4, 28, 13, 'Matched flat tax\n(no brackets)', SECOND, '#FAF3E6')
+box(77, 26, 22, 13, 'Gain from\ncoordination', FIRST)
+box(77, 4, 22, 13, 'Gain from\ncoordination', SECOND)
 box(110, 14, 17, 15, 'Bracket\nvalue', INK, '#F5F5F5')
 for p, q in (
     ((26, 23.5), (38, 32)),
@@ -470,9 +474,9 @@ save(f, 'design')
 f, ax = plt.subplots(1, 2, figsize=(6.4, 2.9), layout='constrained')
 g = np.linspace(0, 250000, 1001)
 for st, w, c, ls, lab in (
-    ('single', 20000, BLUE, '-', 'Single, $20,000'),
-    ('single', 130000, GREEN, ':', 'Single, $130,000'),
-    ('joint', 55000, ORANGE, '--', 'Married, $55,000'),
+    ('single', 20000, FIRST, '-', 'Single, $20,000'),
+    ('single', 130000, THIRD, ':', 'Single, $130,000'),
+    ('joint', 55000, SECOND, '--', 'Married, $55,000'),
 ):
     s = steps(st, w)
     base = 0.15 * (s[0][1] == 0)
@@ -503,8 +507,8 @@ for b, k, t in ((ax[0], 'timing', '(a) Sell when long-term'), (ax[1], 'optimizer
     G = np.array(e['gain']) / 1e3
     m = np.array([q[0] for q in e['room']]) / 1e3
     lo = np.minimum(G, m)
-    b.bar(range(3), lo, 0.55, color=BLUE, label='Federal rate 0%')
-    b.bar(range(3), G - lo, 0.55, bottom=lo + 0.8 * (G > lo), color=ORANGE, label='Federal rate 15%')
+    b.bar(range(3), lo, 0.55, color=FIRST, label='Federal rate 0%')
+    b.bar(range(3), G - lo, 0.55, bottom=lo + 0.8 * (G > lo), color=SECOND, label='Federal rate 15%')
     b.hlines(m, np.arange(3) - 0.36, np.arange(3) + 0.36, color=INK, lw=1, ls='--', label='Room at 0%')
     b.set(xticks=range(3), xticklabels=[2026, 2027, 2028], title=t + f"\ntotal tax ${sum(e['tax']):,.0f}")
     b.grid(axis='y')
@@ -520,13 +524,13 @@ M['Etax'], M['Eopt'], M['Edv'] = (
 
 # 4 rounding a continuous plan
 pl = {x['label']: x for x in X3['plan']}
-f, ax = plt.subplots(1, 3, figsize=(6.4, 2.2), layout='constrained', sharey=True)
+f, ax = plt.subplots(1, 3, figsize=(6.4, 1.8), layout='constrained', sharey=True)
 for b, k, t in zip(ax, ('h6:LT:gain', 'h3:LT:gain', 'h4:LT:gain'), ('Group A', 'Group B', 'Group C')):
     e = pl[k]
-    b.step([0, 1, 2, 2.4], e['cumulative'] + [1], where='post', color=BLUE, lw=1.8)
-    b.plot(range(3), e['cumulative'], 'o', color=BLUE, ms=4.5)
+    b.step([0, 1, 2, 2.4], e['cumulative'] + [1], where='post', color=FIRST, lw=1.8)
+    b.plot(range(3), e['cumulative'], 'o', color=FIRST, ms=4.5)
     b.axhline(0.5, color=GREY, ls='--', lw=0.9)
-    b.plot(e['rounded'], e['cumulative'][e['rounded']], 'o', ms=11, mfc='none', mec=ORANGE, mew=1.6)
+    b.plot(e['rounded'], e['cumulative'][e['rounded']], 'o', ms=11, mfc='none', mec=SECOND, mew=1.6)
     b.set(
         xticks=range(3),
         xticklabels=['Date 1', 'Date 2', 'Date 3'],
@@ -542,7 +546,7 @@ f, ax = plt.subplots(1, 2, figsize=(6.4, 2.75), layout='constrained', sharey=Tru
 top = max(x.groupby(['wage', 'gain']).bracket.mean().max() for x in (s0, j0))
 for b, x, t in ((ax[0], s0, '(a) Single'), (ax[1], j0, '(b) Married, joint')):
     p = x.pivot_table(index='gain', columns='wage', values='bracket').iloc[::-1]
-    b.imshow(p, cmap='Blues', vmin=0, vmax=top, aspect='auto')
+    b.imshow(p, cmap=RAMP, vmin=0, vmax=top, aspect='auto')
     b.set(
         xticks=range(6),
         xticklabels=[w // 1000 for w in WAGES],
@@ -560,7 +564,7 @@ for b, x, t in ((ax[0], s0, '(a) Single'), (ax[1], j0, '(b) Married, joint')):
             f'{v / 1000:.1f}'.replace('-0.0', '0.0').replace('-', '−'),
             ha='center',
             va='center',
-            color='white' if v > 0.55 * top else INK,
+            color='white' if v > 0.42 * top else INK,
         )
 ax[0].set_ylabel('Embedded gain ($ thousand)')
 save(f, 'heatmaps')
@@ -568,7 +572,7 @@ save(f, 'heatmaps')
 # 6 wages and lot age
 f, ax = plt.subplots(1, 2, figsize=(6.4, 2.6), layout='constrained', sharey=False)
 wx = np.array(WAGES) / 1e3
-for x, c, m, ls, l in ((s0, BLUE, 'o', '-', 'Single'), (j0, ORANGE, 's', '--', 'Married, joint')):
+for x, c, m, ls, l in ((s0, FIRST, 'o', '-', 'Single'), (j0, SECOND, 's', '--', 'Married, joint')):
     err(ax[0], wx, [by(x[x.wage == w], 'bracket') for w in WAGES], color=c, marker=m, ls=ls, label=l)
     err(
         ax[1],
@@ -591,7 +595,7 @@ save(f, 'wages')
 # 7 theory against measurement
 f, b = plt.subplots(figsize=(3.45, 2.7), layout='constrained')
 cor = []
-for st, x, c, m, l in (('single', s0, BLUE, 'o', 'Single'), ('joint', j0, ORANGE, 's', 'Married, joint')):
+for st, x, c, m, l in (('single', s0, FIRST, 'o', 'Single'), ('joint', j0, SECOND, 's', 'Married, joint')):
     q = x.groupby(['wage', 'gain']).bracket.mean().reset_index()
     B = np.array([bound(st, w, g) for w, g in zip(q.wage, q.gain)])
     b.scatter(B / 1e3, q.bracket / 1e3, s=30, color=c, marker=m, edgecolor='white', lw=0.6, label=l, zorder=3)
@@ -610,9 +614,9 @@ M['corS'], M['corJ'] = (f'{c:.2f}' for c in cor)
 f, ax = plt.subplots(1, 2, figsize=(6.4, 2.4), layout='constrained')
 for b, st, t in ((ax[0], 'single', '(a) Single'), (ax[1], 'joint', '(b) Married, joint')):
     for sc, mult, c, m, l in (
-        ('wage_fall', 0.5, BLUE, 'o', 'Wages fall'),
-        ('base', 1, GREEN, '^', 'Wages constant'),
-        ('wage_rise', 1.5, ORANGE, 's', 'Wages rise'),
+        ('wage_fall', 0.5, FIRST, 'o', 'Wages fall'),
+        ('base', 1, THIRD, '^', 'Wages constant'),
+        ('wage_rise', 1.5, SECOND, 's', 'Wages rise'),
     ):
         q = X[(X.scenario == sc) & (X.status == st)].groupby(['wage', 'gain']).bracket.mean().reset_index()
         B = np.array(
@@ -624,7 +628,7 @@ for b, st, t in ((ax[0], 'single', '(a) Single'), (ax[1], 'joint', '(b) Married,
         M['V' + st[0] + sc.replace('_', '')] = f'{np.corrcoef(B, q.bracket)[0, 1]:.2f}'
     b.grid()
     b.set(title=t, xlabel='Largest saving, Proposition 3 ($ thousand)')
-ax[0].set_ylabel('Measured bracket value ($ thousand)')
+ax[0].set_ylabel('Bracket value ($ thousand)')
 f.legend(*ax[0].get_legend_handles_labels(), loc='outside lower center', ncols=3)
 save(f, 'vary')
 
@@ -635,8 +639,8 @@ for i, (X8, st) in enumerate(((S, 'single'), (J, 'married, joint'))):
     for k, (m, t) in enumerate((('deadline', 'Value at the deadline'), ('liquid', 'After liquidation'))):
         b = ax[i, k]
         for s, c, mk, dy, l in (
-            ('sim', BLUE, 'o', -0.13, 'Simulated paths'),
-            ('hist', ORANGE, 's', 0.13, 'Historical replays'),
+            ('sim', FIRST, 'o', -0.13, 'Simulated paths'),
+            ('hist', SECOND, 's', 0.13, 'Historical replays'),
         ):
             err(b, np.arange(4) + dy, [by(X8[s, m], q) for q in od], True, fmt=mk, color=c, label=l)
         b.axvline(0, color=GREY, lw=0.8)
@@ -652,7 +656,7 @@ save(f, 'policies')
 # 9 risk, 10 replay years
 Z = {k: np.load(R + f'paths_{k}.npz') for k in ('single', 'joint')}
 f, ax = plt.subplots(1, 2, figsize=(6.4, 2.6), layout='constrained', sharey=True)
-for b, k, t, c in ((ax[0], 'single', '(a) Single', BLUE), (ax[1], 'joint', '(b) Married, joint', ORANGE)):
+for b, k, t, c in ((ax[0], 'single', '(a) Single', FIRST), (ax[1], 'joint', '(b) Married, joint', SECOND)):
     e, h = Z[k]['edges'] / 1e3, 100 * Z[k]['histogram'] / Z[k]['histogram'].sum()
     mid = (e[1:] + e[:-1]) / 2
     b.bar(mid, h, 1.7, color=np.where(mid < 0, '#B9B9B9', c))
@@ -671,7 +675,7 @@ for b, k, t, c in ((ax[0], 'single', '(a) Single', BLUE), (ax[1], 'joint', '(b) 
 ax[0].set_ylabel('Share of paths (%)')
 save(f, 'risk')
 f, b = plt.subplots(figsize=(3.45, 2.4), layout='constrained')
-for k, c, m, ls, l in (('single', BLUE, 'o', '-', 'Single'), ('joint', ORANGE, 's', '--', 'Married, joint')):
+for k, c, m, ls, l in (('single', FIRST, 'o', '-', 'Single'), ('joint', SECOND, 's', '--', 'Married, joint')):
     b.plot(range(2005, 2024), Z[k]['by_year'], color=c, marker=m, ls=ls, ms=4.5, lw=1.5, label=l)
     M['Y' + k[0]] = str(int((Z[k]['by_year'] > 0).sum()))
 b.axhline(0, color=GREY, lw=0.8)
@@ -684,9 +688,9 @@ save(f, 'years')
 # 11 horizon
 f, b = plt.subplots(figsize=(3.45, 2.4), layout='constrained')
 for w, c, m, ls, l in (
-    (20000, BLUE, 'o', '-', '$20,000'),
-    (55000, ORANGE, 's', '--', '$55,000'),
-    (130000, GREEN, '^', ':', '$130,000'),
+    (20000, FIRST, 'o', '-', '$20,000'),
+    (55000, SECOND, 's', '--', '$55,000'),
+    (130000, THIRD, '^', ':', '$130,000'),
 ):
     err(
         b,
@@ -707,8 +711,8 @@ save(f, 'horizon')
 f, ax = plt.subplots(1, 2, figsize=(6.4, 2.9), layout='constrained', sharey=True)
 for b, st, t in ((ax[0], 'single', '(a) Single'), (ax[1], 'joint', '(b) Married, joint')):
     for c, col, m, dy, l in (
-        ('bracket', BLUE, 'o', -0.13, 'Bracket value'),
-        ('fill', GREEN, '^', 0.13, 'Gain from bracket fill'),
+        ('bracket', FIRST, 'o', -0.13, 'Bracket value'),
+        ('fill', THIRD, '^', 0.13, 'Gain from bracket fill'),
     ):
         err(
             b,
@@ -732,8 +736,8 @@ save(f, 'extensions')
 f, ax = plt.subplots(1, 2, figsize=(6.4, 2.6), layout='constrained', sharey=True)
 for a_, t, ti in zip(ax, ('household', 'flat'), ('(a) Household tax', '(b) Matched flat tax')):
     for bb, c, m, ls, l in (
-        (True, BLUE, 'o', '-', 'Balanced paths'),
-        (False, ORANGE, 's', '--', 'Independent paths'),
+        (True, FIRST, 'o', '-', 'Balanced paths'),
+        (False, SECOND, 's', '--', 'Independent paths'),
     ):
         err(a_, np.array(NS), [boot(val(t, n, bb)) for n in NS], color=c, marker=m, ls=ls, label=l)
     a_.axhline(0, color=GREY, lw=0.8)
@@ -742,14 +746,17 @@ for a_, t, ti in zip(ax, ('household', 'flat'), ('(a) Household tax', '(b) Match
     a_.yaxis.set_major_formatter(comma)
     a_.grid(axis='y')
 ax[0].set_ylabel('$ over selling when long-term')
-ax[1].legend(loc='lower right')
+f.legend(*ax[0].get_legend_handles_labels(), loc='outside lower center', ncols=2)
 save(f, 'noise')
 
 # 13b forecast error, 13c holding period
 f, ax = plt.subplots(1, 2, figsize=(6.4, 2.6), layout='constrained')
 E5 = (-0.10, -0.05, -0.02, 0.0, 0.02, 0.05, 0.10)
 q = fc[fc.level != 'fill'].assign(e=lambda d: d.level.astype(float))
-for st, c, m, ls, l in (('single', BLUE, 'o', '-', 'Single'), ('joint', ORANGE, 's', '--', 'Married, joint')):
+for st, c, m, ls, l in (
+    ('single', FIRST, 'o', '-', 'Single'),
+    ('joint', SECOND, 's', '--', 'Married, joint'),
+):
     err(
         ax[0],
         100 * np.array(E5),
@@ -769,7 +776,7 @@ ax[0].set(
 ax[0].legend()
 q = hd[hd.level != 'kept'].assign(h=lambda d: d.level.astype(int))
 HS = (0, 1, 3, 5, 10, 20)
-for st, c, m, ls in (('single', BLUE, 'o', '-'), ('joint', ORANGE, 's', '--')):
+for st, c, m, ls in (('single', FIRST, 'o', '-'), ('joint', SECOND, 's', '--')):
     err(
         ax[1], np.arange(6), [by(q[(q.status == st) & (q.h == h)], 'b') for h in HS], color=c, marker=m, ls=ls
     )
@@ -787,8 +794,8 @@ save(f, 'beliefs')
 f, ax = plt.subplots(1, 2, figsize=(6.4, 2.9), layout='constrained', sharey=True)
 for b, stag, t in ((ax[0], False, '(a) 32 or 64 lots'), (ax[1], True, '(b) Staggered losses')):
     for k, c, m, dy, l in (
-        (0, BLUE, 'o', -0.13, 'Simulated paths'),
-        (1, ORANGE, 's', 0.13, 'Historical replays'),
+        (0, FIRST, 'o', -0.13, 'Simulated paths'),
+        (1, SECOND, 's', 0.13, 'Historical replays'),
     ):
         err(b, np.arange(5) + dy, [pp[stag, md][k] for md, _ in rows[:5]], True, fmt=m, color=c, label=l)
     b.axvline(0, color=GREY, lw=0.8)
@@ -866,7 +873,7 @@ for k, st, x in (('S', 'single', s0), ('J', 'joint', j0)):
 f, b = plt.subplots(figsize=(3.45, 2.5), layout='constrained')
 LOW = ('0', '50000', '100000', '200000', '400000', '1000000')
 e = np.array([sv('Main', 'income ' + k, 'at least 1000') for k in LOW]) * 100
-b.bar(range(6), e[:, 0], 0.6, color=BLUE)
+b.bar(range(6), e[:, 0], 0.6, color=FIRST)
 b.errorbar(
     range(6),
     e[:, 0],
