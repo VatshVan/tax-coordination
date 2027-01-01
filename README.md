@@ -10,9 +10,9 @@ An investor who replaces an appreciated portfolio must realize its gains. Sellin
 
 ## Main findings
 
-- **A bound that needs only income and gain** gives the most tax that spreading a gain can save. It explains where the value arises.
+- **A bound that needs only income and gain** gives the most tax that spreading a fixed gain can save. It explains where the value arises.
 - **Brackets are worth about $1,000 on average for single filers and $1,900 for couples** on a $300,000 portfolio in the main design, if the new portfolio is kept. The value is concentrated in households with large gains and room left beneath a tax step.
-- **Most US households have nothing to coordinate.** In the 2025 Survey of Consumer Finances the bound is zero for 73% of households with unrealized gains on stocks and funds, and at least $1,000 for 22%.
+- **Most US families with gains have nothing to save by spreading them.** In the 2025 Survey of Consumer Finances the bound is zero for 73% of households with unrealized gains on stocks and funds, and at least $1,000 for 22%.
 - **Sampling error can exceed the tax at stake.** An optimizer that plans on a few independent paths can do worse than a simple rule. Matching the mean of the paths removes most of the problem. Errors in the return forecast matter more, and can reverse the gain.
 - **An integer program schedules up to 256 lots in seconds**, with a proven bound on what any other schedule could add on the planning paths.
 

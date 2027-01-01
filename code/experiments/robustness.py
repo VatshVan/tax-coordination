@@ -165,7 +165,7 @@ def other_markets(job):
     rows = []
     for n, k in {
         'As assumed': {},
-        'Fat tails (Student t, 4 df)': dict(df=4),
+        'Fat tails (capped Student t, 4 df)': dict(df=4),
         'Correlation 0.30': dict(corr=0.3),
         'Correlation 0.90': dict(corr=0.9),
         'Volatility 1.5 times': dict(vol_scale=1.5),

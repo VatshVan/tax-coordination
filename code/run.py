@@ -15,6 +15,7 @@ from experiments import (  # noqa: E402
     replanning,
     robustness,
     scale,
+    sensitivity,
     survey,
 )
 
@@ -35,6 +36,7 @@ EXPERIMENTS = {  # approximate minutes on 11 cores
     'replanning': replanning.run,
     'scale': scale.run,
     'integer': integer_program.run,
+    'sensitivity': sensitivity.run,
 }
 
 if __name__ == '__main__':

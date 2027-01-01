@@ -15,8 +15,9 @@ Machine-checked statements behind the propositions and lemmas of the paper.
 * `stepTax_increment_mono`: a further gain costs at least as much tax the more gain the year already has.
 * `relaxed_value_concave`: the relaxed value of a schedule is concave.
 * `rounding_tax_error`: rounding changes total tax by at most `2 r ∑ |γ g| (1 - q g (m g))`.
-* `lot_rounding_tax_error`: the same bound lot by lot, which is the form used in the paper. Shares are shares of each
+* `lot_rounding_tax_error`: the same bound lot by lot. Shares are shares of each
   lot, so it does not require that a group's value share equals its gain share.
+* `total_tax_change_le`, `lot_rounding_tax_error_tight`: a bound half as large, which is the form used in the paper.
 * `allocation_optimal`, `stepTax_support`: how to divide a gain among years with different schedules.
 * `search_steps_le`, `single_moves_can_stall`: local search stops, but not always at the best schedule.
 * `estimate_error_prob`: sampling error over all schedules, by Chebyshev and a union bound.
@@ -313,6 +314,77 @@ theorem lot_rounding_tax_error {J Lot Gr K : Type*} [Fintype Lot] [Fintype K] [D
       ≤ 2 * (t + ∑ j ∈ S, d j) * ∑ i, |γ i| * (1 - q i (m (grp i))) :=
   rounding_tax_error S ht d M hd γ h0 h1 fun i => m (grp i)
 
+/-! ### A bound half as large
+
+Rounding moves gain between years without changing its total. Because tax is nondecreasing, years that lose gain cannot
+raise it, so only the gain that years receive counts. -/
+
+lemma stepTax_increase_le {J : Type*} (S : Finset J) {t : ℝ} (ht : 0 ≤ t) (d M : J → ℝ) (hd : ∀ j ∈ S, 0 ≤ d j) (x y : ℝ) :
+    stepTax S t d M y - stepTax S t d M x ≤ (t + ∑ j ∈ S, d j) * max (y - x) 0 := by
+  have hr : 0 ≤ t + ∑ j ∈ S, d j := add_nonneg ht (Finset.sum_nonneg hd)
+  rcases le_total x y with h | h
+  · rw [max_eq_left (sub_nonneg.mpr h)]
+    calc _ ≤ |stepTax S t d M y - stepTax S t d M x| := le_abs_self _
+      _ ≤ (t + ∑ j ∈ S, d j) * |y - x| := stepTax_lipschitz S ht d M hd y x
+      _ = _ := by rw [abs_of_nonneg (sub_nonneg.mpr h)]
+  · rw [max_eq_right (sub_nonpos.mpr h), mul_zero, sub_nonpos]
+    unfold stepTax
+    have hs : ∑ j ∈ S, d j * max (y - M j) 0 ≤ ∑ j ∈ S, d j * max (x - M j) 0 :=
+      Finset.sum_le_sum fun j hj => mul_le_mul_of_nonneg_left (max_le_max (by linarith) le_rfl) (hd j hj)
+    have := mul_le_mul_of_nonneg_left h ht
+    linarith
+
+/-- If yearly gains change from `x` to `y` with the same total, total tax changes by at most half the rate times the sum
+of absolute changes. -/
+theorem total_tax_change_le {J K : Type*} [Fintype K] (S : Finset J) {t : ℝ} (ht : 0 ≤ t) (d M : J → ℝ)
+    (hd : ∀ j ∈ S, 0 ≤ d j) (x y : K → ℝ) (htot : ∑ k, x k = ∑ k, y k) :
+    |∑ k, stepTax S t d M (y k) - ∑ k, stepTax S t d M (x k)| ≤ (t + ∑ j ∈ S, d j) * ((∑ k, |y k - x k|) / 2) := by
+  have half : ∀ u v : K → ℝ, ∑ k, u k = ∑ k, v k → ∑ k, max (v k - u k) 0 = (∑ k, |v k - u k|) / 2 := by
+    intro u v h
+    have hk : ∀ k, max (v k - u k) 0 = (|v k - u k| + (v k - u k)) / 2 := by
+      intro k
+      rcases le_total 0 (v k - u k) with h' | h'
+      · rw [max_eq_left h', abs_of_nonneg h']; ring
+      · rw [max_eq_right h', abs_of_nonpos h']; ring
+    rw [Finset.sum_congr rfl fun k _ => hk k, ← Finset.sum_div, Finset.sum_add_distrib, Finset.sum_sub_distrib, h]
+    ring
+  have one : ∀ u v : K → ℝ, ∑ k, u k = ∑ k, v k →
+      ∑ k, stepTax S t d M (v k) - ∑ k, stepTax S t d M (u k) ≤ (t + ∑ j ∈ S, d j) * ((∑ k, |v k - u k|) / 2) := by
+    intro u v h
+    rw [← half u v h, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    exact Finset.sum_le_sum fun k _ => stepTax_increase_le S ht d M hd (u k) (v k)
+  rw [abs_le]
+  constructor
+  · have h := one y x htot.symm
+    have e : ∑ k, |x k - y k| = ∑ k, |y k - x k| := Finset.sum_congr rfl fun k _ => abs_sub_comm _ _
+    rw [e] at h; linarith
+  · exact one x y htot
+
+/-- Rounding by groups, bounded lot by lot, without the factor 2. This is the form used in the paper. -/
+theorem lot_rounding_tax_error_tight {J Lot Gr K : Type*} [Fintype Lot] [Fintype K] [DecidableEq K] (S : Finset J) {t : ℝ}
+    (ht : 0 ≤ t) (d M : J → ℝ) (hd : ∀ j ∈ S, 0 ≤ d j) (γ : Lot → ℝ) {q : Lot → K → ℝ} (h0 : ∀ i k, 0 ≤ q i k)
+    (h1 : ∀ i, ∑ k, q i k = 1) (grp : Lot → Gr) (m : Gr → K) :
+    |∑ k, stepTax S t d M (∑ i, γ i * if k = m (grp i) then 1 else 0) - ∑ k, stepTax S t d M (∑ i, γ i * q i k)|
+      ≤ (t + ∑ j ∈ S, d j) * ∑ i, |γ i| * (1 - q i (m (grp i))) := by
+  have hr : 0 ≤ t + ∑ j ∈ S, d j := add_nonneg ht (Finset.sum_nonneg hd)
+  have htot : ∑ k, ∑ i, γ i * q i k = ∑ k, ∑ i, γ i * (if k = m (grp i) then (1:ℝ) else 0) := by
+    rw [Finset.sum_comm, Finset.sum_comm (f := fun k i => γ i * (if k = m (grp i) then (1:ℝ) else 0))]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← Finset.mul_sum, ← Finset.mul_sum, h1 i]; simp
+  refine (total_tax_change_le S ht d M hd _ _ htot).trans (mul_le_mul_of_nonneg_left ?_ hr)
+  have hk : ∑ k, |∑ i, γ i * (if k = m (grp i) then (1:ℝ) else 0) - ∑ i, γ i * q i k|
+      ≤ ∑ k, ∑ i, |γ i| * |(if k = m (grp i) then (1:ℝ) else 0) - q i k| := by
+    refine Finset.sum_le_sum fun k _ => ?_
+    rw [← Finset.sum_sub_distrib]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+    rw [← mul_sub, abs_mul]
+  have hs : ∑ k, ∑ i, |γ i| * |(if k = m (grp i) then (1:ℝ) else 0) - q i k|
+      = 2 * ∑ i, |γ i| * (1 - q i (m (grp i))) := by
+    rw [Finset.sum_comm, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← Finset.mul_sum, rounding_displacement (h0 i) (h1 i) (m (grp i))]; ring
+  linarith
+
 /-! ### Years with different schedules -/
 
 /-- A division `x` of a gain is optimal if some rate `r` supports every year's tax at `x k`: moving gain into a year costs
@@ -426,3 +498,5 @@ end Transition
 #print axioms Transition.lot_rounding_tax_error
 #print axioms Transition.allocation_optimal
 #print axioms Transition.stepTax_support
+#print axioms Transition.total_tax_change_le
+#print axioms Transition.lot_rounding_tax_error_tight

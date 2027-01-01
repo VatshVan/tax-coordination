@@ -142,3 +142,23 @@ def test_rounding_bound():
 def test_balanced_paths_have_the_assumed_mean():
     a, b = markets.draws(np.random.default_rng(1), 16, 0.02), markets.expected(0.02)
     assert np.allclose(a[0].mean(1), b[0][:, 0]) and np.allclose(a[1].mean(1), b[1][:, 0])
+
+
+def test_fat_tails_keep_mean_and_volatility():
+    """The capped Student t shocks have unit variance, and growth keeps its assumed mean without rescaling."""
+    z = markets._shocks(np.random.default_rng(1), 400000, 'independent', 4)
+    assert abs(z.std() - 1) < 0.01 and abs(z.mean()) < 0.01
+    a, b = markets.draws(np.random.default_rng(2), 400000, 0.0, 'independent', df=4), markets.expected(0.0)
+    assert np.allclose(a[1].mean(1), b[1][:, 0], rtol=0.01)
+
+
+def test_tighter_rounding_bound():
+    """Proposition 8 without the factor 2."""
+    r = np.random.default_rng(4)
+    T = lambda x: 0.05 * x + 0.15 * max(x - 40000, 0) + 0.038 * max(x - 150000, 0)
+    for _ in range(3000):
+        n = r.integers(2, 9)
+        g, q = r.uniform(0, 60000, n), r.dirichlet(np.ones(3) * 0.4, n)
+        d = r.integers(0, 3, n)[r.integers(0, n, n)]
+        change = abs(sum(T(g[d == k].sum()) - T(g @ q[:, k]) for k in range(3)))
+        assert change <= 0.238 * (g * (1 - q[np.arange(n), d])).sum() + 1e-6

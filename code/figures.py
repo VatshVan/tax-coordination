@@ -287,6 +287,12 @@ ct['b'] = ct.household - ct.flat
 with open('tab_control.tex', 'w') as f:
     for l in ct.level.unique():
         f.write(l + ' & ' + two(ct[ct.level == l], 'b') + ' \\\\\n')
+cm = pd.read_csv(R + 'check_matching.csv.gz')
+cm['b'] = cm.household - cm['value']
+with open('tab_control.tex', 'a') as f:
+    own = np.random.default_rng(13)
+    ranges = [boot(cm[cm.status == st].groupby('seed').b.mean(), rng=own) for st in ('single', 'joint')]
+    f.write('Main, matched on value at the deadline & ' + ' & '.join(cell(c) for c in ranges) + ' \\\\\n')
 pl = rob('planning')
 with open('tab_planning.tex', 'w') as f:
     for l in pl.level.unique():
@@ -486,7 +492,7 @@ for st, w, c, ls, lab in (
     ax[1].plot(g / 1e3, [bound(st, w, x) / 1e3 for x in g], color=c, ls=ls, lw=1.8)
 ax[0].set(
     xlabel='Gain realized in one year ($ thousand)',
-    ylabel='Rate on the next dollar (%)',
+    ylabel='Federal rate on the next dollar (%)',
     title='(a) The rate rises in steps',
     ylim=(-0.7, 21),
 )
@@ -608,7 +614,7 @@ b.set(
 b.grid()
 b.legend(loc='upper left')
 save(f, 'theory')
-M['corS'], M['corJ'] = (f'{c:.2f}' for c in cor)
+M['corS'], M['corJ'] = (f'{c:.3f}' for c in cor)
 
 # 7b different schedules by year
 f, ax = plt.subplots(1, 2, figsize=(6.4, 2.4), layout='constrained')
@@ -625,7 +631,7 @@ for b, st, t in ((ax[0], 'single', '(a) Single'), (ax[1], 'joint', '(b) Married,
         b.scatter(
             B / 1e3, q.bracket / 1e3, s=26, color=c, marker=m, edgecolor='white', lw=0.6, label=l, zorder=3
         )
-        M['V' + st[0] + sc.replace('_', '')] = f'{np.corrcoef(B, q.bracket)[0, 1]:.2f}'
+        M['V' + st[0] + sc.replace('_', '')] = f'{np.corrcoef(B, q.bracket)[0, 1]:.3f}'
     b.grid()
     b.set(title=t, xlabel='Largest saving, Proposition 3 ($ thousand)')
 ax[0].set_ylabel('Bracket value ($ thousand)')
@@ -742,7 +748,7 @@ for a_, t, ti in zip(ax, ('household', 'flat'), ('(a) Household tax', '(b) Match
         err(a_, np.array(NS), [boot(val(t, n, bb)) for n in NS], color=c, marker=m, ls=ls, label=l)
     a_.axhline(0, color=GREY, lw=0.8)
     a_.set_xscale('log', base=2)
-    a_.set(xticks=NS, xticklabels=NS, xlabel='Paths used for planning', title=ti)
+    a_.set(xticks=NS, xticklabels=NS, xlabel='Paths used for planning (log scale)', title=ti)
     a_.yaxis.set_major_formatter(comma)
     a_.grid(axis='y')
 ax[0].set_ylabel('$ over selling when long-term')
@@ -769,7 +775,7 @@ for st, c, m, ls, l in (
     y = fc[(fc.level == 'fill') & (fc.status == st)].balanced.mean()
     ax[0].axhline(y, color=c, lw=0.9, ls=':')
 ax[0].set(
-    xlabel='Error in expected legacy return (points a year)',
+    xlabel='Assumed minus actual legacy return (points a year)',
     ylabel='$ over selling when long-term',
     title='(a) Wrong forecasts',
 )
@@ -784,7 +790,7 @@ for st, c, m, ls in (('single', FIRST, 'o', '-'), ('joint', SECOND, 's', '--')):
 ax[1].set(
     xticks=range(6),
     xticklabels=HS,
-    xlabel='Years the destination is kept, then sold',
+    xlabel='Years until the destination is sold (not to scale)',
     title='(b) Bracket value by holding period',
 )
 [(b.grid(axis='y'), b.axhline(0, color=GREY, lw=0.8), b.yaxis.set_major_formatter(comma)) for b in ax]
@@ -832,6 +838,12 @@ with open('tab_survey.tex', 'w') as f:
     f.write(line('Households in the sample', 'sample'))
     f.write(line('Median gain, dollars', 'median gain'))
     f.write(line('Mean bound, dollars', 'mean', lambda x: f'{num(x[0])} & ({num(x[1])})'))
+    wages_only = [sv('Wages as the only income', g, 'mean') for g in GROUPS]
+    f.write(
+        'Mean, wages as the only income & '
+        + ' & '.join(f'{num(x[0])} & ({num(x[1])})' for x in wages_only)
+        + ' \\\\\n'
+    )
     f.write(line('Median bound, dollars', 'median'))
     f.write(line('Bound of zero, \\%', 'none', share))
     for v in (500, 1000, 5000):
@@ -887,7 +899,7 @@ b.set(
     xticks=range(6),
     xticklabels=['under\n50', '50–\n100', '100–\n200', '200–\n400', '400–\n1,000', 'over\n1,000'],
 )
-b.set(xlabel='Income beneath the gain ($ thousand)', ylabel='Share with a bound of $1,000 (%)')
+b.set(xlabel='Income beneath the gain ($ thousand)', ylabel='Share with bound ≥ $1,000 (%)')
 b.grid(axis='y')
 save(f, 'survey')
 
@@ -1032,6 +1044,33 @@ for stag, letter in ((False, 'a'), (True, 'b')):
     )
 M['Igap'], M['Igapmax'] = f'{runs.gap.mean():.1f}', f'{runs.gap.max():.1f}'
 M['Isecmax'], M['Iseclarge'] = f'{runs.seconds.max():.0f}', f"{runs[runs.holdings == 64].seconds.mean():.0f}"
+
+# 19 further numbers for the text
+for t, name in (('S', 'main_single'), ('J', 'main_joint'), ('Q', 'main_random')):
+    d = pd.read_csv(R + name + '.csv.gz').query("tax == 'household'")
+    mean = d.groupby(['sample', 'policy']).deadline.mean()
+    M['K' + t + 'hist'] = pct(mean['historical', 'fill'] / mean['historical', 'optimizer']).replace(
+        '-', '$-$'
+    )
+    for p, n in (('optimizer', 'Opt'), ('fill', 'Fill')):
+        q = d[(d['sample'] == 'simulated') & (d.policy == p)]
+        M['K' + t + 'goes' + n], M['K' + t + 'all' + n] = pct((q.sd > 1).mean()), pct(q.behind.mean())
+ci = pd.read_csv(R + 'check_independent.csv.gz')
+ci['gap'] = (ci.balanced - ci.balanced_flat) - (ci.independent - ci.independent_flat)
+cl = pd.read_csv(R + 'check_liquidation.csv.gz')
+for st, t in (('single', 'S'), ('joint', 'J')):
+    M['K' + t + 'gap'] = num(ci[ci.status == st].gap.mean())
+    q = cl[cl.status == st][['plus0', 'plus5', 'plus10', 'plus15']].mean()
+    M['K' + t + 'liq'] = num((q - q.plus0).abs().max())
+cs = pd.read_csv(R + 'check_state.csv')
+M['Kstate'], M['Kstateb'] = num(cs.main.mean()), num(cs.alternative.mean())
+for v, n in ((3e5, 'small'), (1e6, 'mid'), (5e6, 'large')):
+    own = np.random.default_rng(14)
+    half = [
+        np.diff(boot(q.groupby('seed').b.mean(), rng=own)[1:])[0] / 2
+        for _, q in sz[sz['value'] == v].groupby(['status', 'share', 'wage'])
+    ]
+    M['Ksize' + n] = approx(max(half))
 
 with open('numbers.tex', 'w') as f:
     for k, v in M.items():

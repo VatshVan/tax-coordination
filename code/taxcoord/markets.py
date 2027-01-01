@@ -9,6 +9,7 @@ from scipy import stats
 
 from .dates import CAL
 
+SCALE_CAP = 4.0  # largest multiple of normal volatility under fat tails
 DEST_RETURN, VOL, CORR = 0.08, (0.21, 0.18, 0.22, 0.16), 0.65
 FUNDS = ('IWM', 'EFA', 'EEM', 'SPY')  # three legacy funds, destination
 DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data')
@@ -23,14 +24,17 @@ def _shocks(rng, n, kind, df):
     else:
         z = rng.standard_normal((k, m, 4))
     if df:
-        z = z * np.sqrt((df - 2) / rng.chisquare(df, (k, m, 1)))
+        # The scale is capped, because the exponential of an unbounded Student t has no finite mean
+        scale = lambda c: np.minimum(np.sqrt((df - 2) / c), SCALE_CAP)
+        grid = stats.chi2.ppf((np.arange(200000) + 0.5) / 200000, df)
+        z = z * scale(rng.chisquare(df, (k, m, 1))) / np.sqrt((scale(grid) ** 2).mean())
     return np.concatenate([z, -z], 1) if m < n else z
 
 
 def draws(rng, n, advantage, kind='balanced', corr=CORR, vol_scale=1.0, df=None, legacy_error=0.0):
     """n paths. `advantage` is the destination's extra expected return and `legacy_error` is added to the legacy return.
     kind: independent, antithetic (shocks in opposite pairs), matched (means rescaled to their assumed values), balanced
-    (both) or sobol. df: degrees of freedom of Student t shocks."""
+    (both) or sobol. df: degrees of freedom of Student t shocks, whose scale is capped."""
     mu = np.array([DEST_RETURN - advantage + legacy_error] * 3 + [DEST_RETURN])
     vol = np.array(VOL) * vol_scale
     s2 = np.log(1 + (vol / (1 + mu)) ** 2)

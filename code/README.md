@@ -47,6 +47,7 @@ python run.py all 11               # everything, about two hours
 | `replanning` | A schedule fixed at the start against one chosen again each year (about 30 minutes) |
 | `scale` | Algorithm 1 at 32 to 256 lots: run time, performance, and errors against an integer program (about 25 minutes) |
 | `integer` | The integer program against Algorithm 1 on the same portfolios (about 2 minutes) |
+| `sensitivity` | Other modeling choices: matching on wealth, independent evaluation paths, the state tax on losses, rates at liquidation (about 2 minutes) |
 
 `python -m experiments.large_report` tests the recorded predictions about large portfolios, and `python -m experiments.replanning_report` those about re-planning, and `python -m experiments.scale_report` those about size, and `python -m experiments.integer_report` those about the integer program.
 
