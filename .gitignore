@@ -1,0 +1,10 @@
+# Price files may not be redistributed (see code/data/get_prices.py)
+code/data/*.csv
+# Written by code/figures.py
+code/output/
+__pycache__/
+.pytest_cache/
+.venv/
+# Lean
+proofs/.lake/
+proofs/build.log
