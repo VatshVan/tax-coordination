@@ -1,0 +1,211 @@
+case,group,statistic,value,error
+Main,All households,mean,602.144504190833,51.70546853869799
+Main,All households,none,0.9468895278444913,0.0033531908750664852
+Main,All households,at least 500,0.04774976325619183,0.0032865506343449685
+Main,All households,at least 1000,0.04231066215191107,0.0030112681164373594
+Main,All households,at least 5000,0.02591067495468365,0.0021024628222438735
+Main,All households,median,0.0,
+Main,With a gain,mean,3071.3778973692038,275.47872758694825
+Main,With a gain,none,0.729149149343085,0.015190033649242247
+Main,With a gain,at least 500,0.24349108716014373,0.01471254577763643
+Main,With a gain,at least 1000,0.2157464085727682,0.01339827448690368
+Main,With a gain,at least 5000,0.13213695841097522,0.010060699326248349
+Main,With a gain,median,0.0,
+Main,"With a gain and \$100,000",mean,5898.178718785824,579.7393285510981
+Main,"With a gain and \$100,000",none,0.5076961617949405,0.02811904997131374
+Main,"With a gain and \$100,000",at least 500,0.4555010883752086,0.027087535459822922
+Main,"With a gain and \$100,000",at least 1000,0.4088892878585565,0.02504838833252449
+Main,"With a gain and \$100,000",at least 5000,0.24821882685244745,0.020627152698084347
+Main,"With a gain and \$100,000",median,0.0,
+Two years,All households,mean,360.23741322109674,30.005942035970836
+Two years,All households,none,0.9468895278444913,0.0033531908750664852
+Two years,All households,at least 500,0.045328883913605574,0.0032430748221954483
+Two years,All households,at least 1000,0.038952996859785885,0.0029398809190461428
+Two years,All households,at least 5000,0.020046642849605598,0.002232347142694895
+Two years,All households,median,0.0,
+Two years,With a gain,mean,1837.3551668896725,156.25345376543
+Two years,With a gain,none,0.729149149343085,0.015190033649242247
+Two years,With a gain,at least 500,0.23113290374824808,0.014504943504640122
+Two years,With a gain,at least 1000,0.19863190980450257,0.013463096434559627
+Two years,With a gain,at least 5000,0.10224565177682518,0.011387943824934103
+Two years,With a gain,median,0.0,
+Two years,"With a gain and \$100,000",mean,3528.0586155574842,329.59328692336936
+Two years,"With a gain and \$100,000",none,0.5076961617949405,0.02811904997131374
+Two years,"With a gain and \$100,000",at least 500,0.436839114971189,0.026033317176782513
+Two years,"With a gain and \$100,000",at least 1000,0.37624893289891714,0.02654540357907699
+Two years,"With a gain and \$100,000",at least 5000,0.19426421108110345,0.024019530376706438
+Two years,"With a gain and \$100,000",median,0.0,
+Four years,All households,mean,779.3235317670814,70.11532096432457
+Four years,All households,none,0.9468895278444913,0.0033531908750664852
+Four years,All households,at least 500,0.04807855547667814,0.003332007432560201
+Four years,All households,at least 1000,0.04331130251705893,0.00301564609246634
+Four years,All households,at least 5000,0.028695932858268946,0.0022508141305882063
+Four years,All households,median,0.0,
+Four years,With a gain,mean,3975.179717772947,375.9366892270996
+Four years,With a gain,none,0.729149149343085,0.015190033649242247
+Four years,With a gain,at least 500,0.245169769054076,0.014971747126070157
+Four years,With a gain,at least 1000,0.220865694414269,0.013590627292398566
+Four years,With a gain,at least 5000,0.1463354923089822,0.010704924986941325
+Four years,With a gain,median,0.0,
+Four years,"With a gain and \$100,000",mean,7639.959518047828,787.8736287500714
+Four years,"With a gain and \$100,000",none,0.5076961617949405,0.02811904997131374
+Four years,"With a gain and \$100,000",at least 500,0.45835437478326524,0.02726249590164926
+Four years,"With a gain and \$100,000",at least 1000,0.4188854456485481,0.026817993439443105
+Four years,"With a gain and \$100,000",at least 5000,0.2758506205152535,0.02146695115809714
+Four years,"With a gain and \$100,000",median,0.0,
+Half of the gain,All households,mean,330.02725597879834,35.417630570326104
+Half of the gain,All households,none,0.9597037507321172,0.0030856539114126253
+Half of the gain,All households,at least 500,0.034517873564089877,0.002468814653013991
+Half of the gain,All households,at least 1000,0.0303844945933733,0.002460738722116044
+Half of the gain,All households,at least 5000,0.017617294926712004,0.0023375119990593205
+Half of the gain,All households,median,0.0,
+Half of the gain,With a gain,mean,1683.3118227832176,189.49576425215272
+Half of the gain,With a gain,none,0.7945036079964738,0.014365223230397156
+Half of the gain,With a gain,at least 500,0.17602286209037593,0.011480642148852072
+Half of the gain,With a gain,at least 1000,0.15490876764621894,0.011188177999390146
+Half of the gain,With a gain,at least 5000,0.08980991875692004,0.011463214971194707
+Half of the gain,With a gain,median,0.0,
+Half of the gain,"With a gain and \$100,000",mean,3235.535865920184,388.815660310628
+Half of the gain,"With a gain and \$100,000",none,0.6224495609733028,0.027804089270458503
+Half of the gain,"With a gain and \$100,000",at least 500,0.33248287254999453,0.022526712022242816
+Half of the gain,"With a gain and \$100,000",at least 1000,0.29141333884271137,0.020614383385953415
+Half of the gain,"With a gain and \$100,000",at least 5000,0.17003013472232026,0.02353017334631861
+Half of the gain,"With a gain and \$100,000",median,0.0,
+Wages as the only income,All households,mean,1545.9374558787902,119.02429874546256
+Wages as the only income,All households,none,0.9405729314568324,0.0033804115581174605
+Wages as the only income,All households,at least 500,0.05491674677588505,0.00318003484817016
+Wages as the only income,All households,at least 1000,0.050450886573783216,0.0029893782636185745
+Wages as the only income,All households,at least 5000,0.038725955062057504,0.002569170892601599
+Wages as the only income,All households,median,0.0,
+Wages as the only income,With a gain,mean,7885.485238024438,644.6337322668579
+Wages as the only income,With a gain,none,0.6969355010119956,0.015284890895960707
+Wages as the only income,With a gain,at least 500,0.2800634432947281,0.014956973902860018
+Wages as the only income,With a gain,at least 1000,0.25725767137615063,0.013239171409212772
+Wages as the only income,With a gain,at least 5000,0.19747663977132884,0.012421243259542804
+Wages as the only income,With a gain,median,0.0,
+Wages as the only income,"With a gain and \$100,000",mean,15276.349521694869,1399.2039962184438
+Wages as the only income,"With a gain and \$100,000",none,0.4524393666046994,0.025617441855359045
+Wages as the only income,"With a gain and \$100,000",at least 500,0.5197009095946757,0.025190191993922768
+Wages as the only income,"With a gain and \$100,000",at least 1000,0.4872882405084501,0.025222509345757763
+Wages as the only income,"With a gain and \$100,000",at least 5000,0.3795456459138859,0.024622022947357596
+Wages as the only income,"With a gain and \$100,000",median,631.5243243520032,
+Realized gains added to income,All households,mean,496.2229082958157,46.29982399359166
+Realized gains added to income,All households,none,0.9487954134618249,0.0036121817274106112
+Realized gains added to income,All households,at least 500,0.043429997671944894,0.003311898558479838
+Realized gains added to income,All households,at least 1000,0.038505277696636434,0.0029615145247589383
+Realized gains added to income,All households,at least 5000,0.023193784502549615,0.0021581306004069597
+Realized gains added to income,All households,median,0.0,
+Realized gains added to income,With a gain,mean,2530.944527666929,240.17078380187922
+Realized gains added to income,With a gain,none,0.7388877779002946,0.016392916661153133
+Realized gains added to income,With a gain,at least 500,0.2214531989519298,0.015196779336541654
+Realized gains added to income,With a gain,at least 1000,0.196327839271231,0.013389107056081543
+Realized gains added to income,With a gain,at least 5000,0.11828454829784459,0.010646041340161717
+Realized gains added to income,With a gain,median,0.0,
+Realized gains added to income,"With a gain and \$100,000",mean,4845.795273152771,499.6277680211739
+Realized gains added to income,"With a gain and \$100,000",none,0.5366901423617344,0.029035288233502154
+Realized gains added to income,"With a gain and \$100,000",at least 500,0.41667935272058587,0.02666062639622937
+Realized gains added to income,"With a gain and \$100,000",at least 1000,0.37083877996159037,0.024826245045535947
+Realized gains added to income,"With a gain and \$100,000",at least 5000,0.22129757471245318,0.02214540567717886
+Realized gains added to income,"With a gain and \$100,000",median,0.0,
+Social Security fully taxed,All households,mean,588.4861578639773,51.46572654371873
+Social Security fully taxed,All households,none,0.9462460872414187,0.0034729296458617187
+Social Security fully taxed,All households,at least 500,0.0468533559262963,0.003056898185528614
+Social Security fully taxed,All households,at least 1000,0.04235577236567125,0.00321396032614424
+Social Security fully taxed,All households,at least 5000,0.0259334331804986,0.0022763257611011396
+Social Security fully taxed,All households,median,0.0,
+Social Security fully taxed,With a gain,mean,3001.7694122306507,275.1950667722621
+Social Security fully taxed,With a gain,none,0.7259010792150674,0.014853468864698814
+Social Security fully taxed,With a gain,at least 500,0.23892540939607287,0.013755708937952141
+Social Security fully taxed,With a gain,at least 1000,0.2159554296297296,0.014305092016897662
+Social Security fully taxed,With a gain,at least 5000,0.13226952955726093,0.01123794048062113
+Social Security fully taxed,With a gain,median,0.0,
+Social Security fully taxed,"With a gain and \$100,000",mean,5772.939956675615,579.436863293143
+Social Security fully taxed,"With a gain and \$100,000",none,0.5083725141457902,0.02764124008298069
+Social Security fully taxed,"With a gain and \$100,000",at least 500,0.4435842826779293,0.024816142373510344
+Social Security fully taxed,"With a gain and \$100,000",at least 1000,0.41035795246128287,0.026715768639829898
+Social Security fully taxed,"With a gain and \$100,000",at least 5000,0.24850786084765114,0.023395429540289843
+Social Security fully taxed,"With a gain and \$100,000",median,0.0,
+Social Security untaxed,All households,mean,701.6444100686055,58.49762044847034
+Social Security untaxed,All households,none,0.9445545154365306,0.0032510160490133227
+Social Security untaxed,All households,at least 500,0.05089926904696281,0.003195504771437532
+Social Security untaxed,All households,at least 1000,0.04712352200580635,0.0030272065785902766
+Social Security untaxed,All households,at least 5000,0.02894019889041785,0.0025708815194571597
+Social Security untaxed,All households,median,0.0,
+Social Security untaxed,With a gain,mean,3578.633754591513,304.9731253227615
+Social Security untaxed,With a gain,none,0.7172151875821399,0.015046904793872993
+Social Security untaxed,With a gain,at least 500,0.25958286240971007,0.014453096614836073
+Social Security untaxed,With a gain,at least 1000,0.24029373514333252,0.012764973318107367
+Social Security untaxed,With a gain,at least 5000,0.14751524476607475,0.011462910288090614
+Social Security untaxed,With a gain,median,0.0,
+Social Security untaxed,"With a gain and \$100,000",mean,6837.807295993369,637.9618109561422
+Social Security untaxed,"With a gain and \$100,000",none,0.48691266996663424,0.028099757945491553
+Social Security untaxed,"With a gain and \$100,000",at least 500,0.48285055156772766,0.026138698442746276
+Social Security untaxed,"With a gain and \$100,000",at least 1000,0.45269473438614927,0.023755091144030016
+Social Security untaxed,"With a gain and \$100,000",at least 5000,0.282176431266523,0.020941803486421065
+Social Security untaxed,"With a gain and \$100,000",median,227.4486483449582,
+Additional deduction at age 65,All households,mean,607.4355133993128,51.8838691085479
+Additional deduction at age 65,All households,none,0.9467762476206774,0.003469412897045813
+Additional deduction at age 65,All households,at least 500,0.047775725352794306,0.003267979422525248
+Additional deduction at age 65,All households,at least 1000,0.0429854520592521,0.0031303999378483197
+Additional deduction at age 65,All households,at least 5000,0.0262689735084261,0.002115861278683084
+Additional deduction at age 65,All households,median,0.0,
+Additional deduction at age 65,With a gain,mean,3098.35448627646,276.24641328148493
+Additional deduction at age 65,With a gain,none,0.7285799294967077,0.015598164959840911
+Additional deduction at age 65,With a gain,at least 500,0.2436375265644238,0.014894889236657213
+Additional deduction at age 65,With a gain,at least 1000,0.21917766384896104,0.013646006159003606
+Additional deduction at age 65,With a gain,at least 5000,0.133963594718964,0.010155045252843626
+Additional deduction at age 65,With a gain,median,0.0,
+Additional deduction at age 65,"With a gain and \$100,000",mean,5946.901520591231,581.174808846216
+Additional deduction at age 65,"With a gain and \$100,000",none,0.5065752536499193,0.02912015719758156
+Additional deduction at age 65,"With a gain and \$100,000",at least 500,0.4557992730472245,0.028121110468769323
+Additional deduction at age 65,"With a gain and \$100,000",at least 1000,0.415555602533356,0.025716819896253938
+Additional deduction at age 65,"With a gain and \$100,000",at least 5000,0.2517742726529987,0.02067523748963723
+Additional deduction at age 65,"With a gain and \$100,000",median,0.0,
+Main,All households,millions,134.96369069014884,
+Main,All households,sample,4360.0,
+Main,All households,median gain,0.0,
+Main,All households,median portfolio,0.0,
+Main,With a gain,millions,26.465018400683302,
+Main,With a gain,sample,1311.8,
+Main,With a gain,median gain,22528.0,
+Main,With a gain,median portfolio,102400.0,
+Main,"With a gain and \$100,000",millions,13.60105002072721,
+Main,"With a gain and \$100,000",sample,967.2,
+Main,"With a gain and \$100,000",median gain,133120.0,
+Main,"With a gain and \$100,000",median portfolio,687104.0,
+Main,income 0,at least 1000,0.16780794807663324,0.05680042364174502
+Main,income 0,mean,1681.7921900155784,668.2837204458328
+Main,income 0,sample,58.6,
+Main,income 50000,at least 1000,0.17818632761353154,0.03309724916591263
+Main,income 50000,mean,2993.9367431144938,705.0863734489477
+Main,income 50000,sample,133.4,
+Main,income 100000,at least 1000,0.2432695140804498,0.027474017466623077
+Main,income 100000,mean,3527.668090726591,661.0434150432386
+Main,income 100000,sample,237.4,
+Main,income 200000,at least 1000,0.21761881664439636,0.025382172428952937
+Main,income 200000,mean,3678.2437294501774,539.5048371977934
+Main,income 200000,sample,253.0,
+Main,income 400000,at least 1000,0.30818945763060207,0.04507815452362373
+Main,income 400000,mean,2972.0170785518358,670.1092449969238
+Main,income 400000,sample,236.0,
+Main,income 1000000,at least 1000,0.0,0.0
+Main,income 1000000,mean,0.0,0.0
+Main,income 1000000,sample,393.4,
+Main,65 or older,at least 1000,0.37989118926638177,0.02920142699057127
+Main,65 or older,mean,5982.089527029747,665.8028204485554
+Main,65 or older,sample,499.8,
+Main,under 65,at least 1000,0.13759928328082735,0.012841535200654173
+Main,under 65,mean,1686.179960325991,244.25462346862724
+Main,under 65,sample,812.0,
+Main,joint,at least 1000,0.23102662060012524,0.01605627124716602
+Main,joint,mean,3634.95160193179,348.15387326078815
+Main,joint,sample,948.0,
+Main,single,at least 1000,0.1902046119186387,0.0241229737462001
+Main,single,mean,2127.5333343620814,445.0871475053578
+Main,single,sample,363.8,
+Main,With a gain,no step left,0.08794170831118805,0.0074161240575961445
+Main,At least 1000,millions,5.710403121082529,
+Main,At least 1000,sample,281.0,
+Main,At least 1000,65 or older,0.5679595379697224,0.03179344816531068
+Main,At least 1000,median income,177312.5189180909,
+Main,At least 1000,median gain,328704.0,

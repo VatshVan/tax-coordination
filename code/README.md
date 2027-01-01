@@ -42,6 +42,7 @@ python run.py all 11               # everything, about an hour
 | `accuracy` | Algorithm 1 against exact solutions, and checks of the propositions |
 | `large_development`, `large_test` | Portfolios of 32 to 64 lots: development set and untouched test set |
 | `examples` | Two explanatory figures |
+| `survey` | The tax-saving bound for US households. Run `python data/get_survey.py` first (36 MB) |
 
 `python -m experiments.large_report` tests the recorded predictions about large portfolios.
 

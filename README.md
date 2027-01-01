@@ -1,6 +1,6 @@
 # Coordinating capital gains across tax years
 
-Code and machine-checked proofs for a study of when to sell the tax lots of an appreciated portfolio that is being replaced by another. Selling everything at once can push a household's gains through several tax brackets. Spreading sales over years can avoid this, but exposes the household to the old portfolio for longer. The study measures how much of the value of spreading comes from the brackets, and how close simple rules come to an optimizer.
+Code and machine-checked proofs for a study of when to sell the tax lots of an appreciated portfolio that is being replaced by another. Selling everything at once can push a household's gains through several tax brackets. Spreading sales over years can avoid this, but exposes the household to the old portfolio for longer. The study measures how much of the value of spreading comes from the brackets, and how close simple rules come to an optimizer. It also applies a bound on the tax saving to US households in the 2025 Survey of Consumer Finances.
 
 | Folder | Contents |
 |---|---|

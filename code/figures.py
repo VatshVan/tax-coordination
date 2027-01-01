@@ -797,6 +797,81 @@ ax[0].invert_yaxis()
 f.legend(*ax[0].get_legend_handles_labels(), loc='outside lower center', ncols=2)
 save(f, 'panel')
 
+# 15 survey households
+SV = pd.read_csv(R + 'survey.csv').set_index(['case', 'group', 'statistic']).sort_index()
+sv = lambda case, group, k: tuple(SV.loc[(case, group, k)][['value', 'error']])
+GROUPS = ('All households', 'With a gain', 'With a gain and \\$100,000')
+share = lambda x: f'{100 * x[0]:.1f} & ({100 * x[1]:.1f})'
+with open('tab_survey.tex', 'w') as f:
+    line = (
+        lambda name, k, c=lambda x: f'{num(x[0])} & ': name
+        + ' & '
+        + ' & '.join(c(sv('Main', g, k)) for g in GROUPS)
+        + ' \\\\\n'
+    )
+    f.write(line('Households, millions', 'millions', lambda x: f'{x[0]:.1f} & '))
+    f.write(line('Households in the sample', 'sample'))
+    f.write(line('Median gain, dollars', 'median gain'))
+    f.write(line('Mean bound, dollars', 'mean', lambda x: f'{num(x[0])} & ({num(x[1])})'))
+    f.write(line('Median bound, dollars', 'median'))
+    f.write(line('Bound of zero, \\%', 'none', share))
+    for v in (500, 1000, 5000):
+        f.write(line(f'At least \\${v:,}, \\%', f'at least {v}', share))
+    f.write(
+        '\\addlinespace\n\\multicolumn{7}{l}{\\emph{At least \\$1,000 under other assumptions, \\%}} \\\\\n'
+    )
+    for case in pd.read_csv(R + 'survey.csv').case.unique()[1:]:
+        f.write(case + ' & ' + ' & '.join(share(sv(case, g, 'at least 1000')) for g in GROUPS) + ' \\\\\n')
+for g, n in zip(GROUPS, ('All', 'Gain', 'Large')):
+    M['V' + n + 'none'], M['V' + n + 'one'] = pct(sv('Main', g, 'none')[0]), pct(
+        sv('Main', g, 'at least 1000')[0]
+    )
+    M['V' + n + 'five'], M['V' + n + 'mean'] = pct(sv('Main', g, 'at least 5000')[0]), approx(
+        sv('Main', g, 'mean')[0]
+    )
+    M['V' + n + 'mil'] = f"{sv('Main', g, 'millions')[0]:.1f}"
+M['Vnostep'] = pct(sv('Main', 'With a gain', 'no step left')[0])
+M['Vfits'] = pct(sv('Main', 'With a gain', 'none')[0] - sv('Main', 'With a gain', 'no step left')[0])
+M['Vmil'] = f"{sv('Main', 'At least 1000', 'millions')[0]:.1f}"
+M['Vold'], M['Voldrate'], M['Vyoungrate'] = (
+    pct(sv('Main', *k)[0])
+    for k in (
+        ('At least 1000', '65 or older'),
+        ('65 or older', 'at least 1000'),
+        ('under 65', 'at least 1000'),
+    )
+)
+M['Vincome'], M['Vgain'] = (
+    approx(sv('Main', 'At least 1000', k)[0]) for k in ('median income', 'median gain')
+)
+M['Vwages'] = pct(sv('Wages as the only income', 'With a gain', 'at least 1000')[0])
+M['Vwagesmean'] = approx(sv('Wages as the only income', 'With a gain', 'mean')[0])
+M['Vtwo'], M['Vhalf'] = (
+    pct(sv(c, 'With a gain', 'at least 1000')[0]) for c in ('Two years', 'Half of the gain')
+)
+for k, st, x in (('S', 'single', s0), ('J', 'joint', j0)):
+    M['Vratio' + k] = pct(x.bracket.sum() / sum(bound(st, w, q) for w, q in zip(x.wage, x.gain)))
+f, b = plt.subplots(figsize=(3.45, 2.5), layout='constrained')
+LOW = ('0', '50000', '100000', '200000', '400000', '1000000')
+e = np.array([sv('Main', 'income ' + k, 'at least 1000') for k in LOW]) * 100
+b.bar(range(6), e[:, 0], 0.6, color=BLUE)
+b.errorbar(
+    range(6),
+    e[:, 0],
+    yerr=[np.minimum(1.96 * e[:, 1], e[:, 0]), 1.96 * e[:, 1]],
+    fmt='none',
+    ecolor=INK,
+    elinewidth=1,
+    capsize=2.5,
+)
+b.set(
+    xticks=range(6),
+    xticklabels=['under\n50', '50–\n100', '100–\n200', '200–\n400', '400–\n1,000', 'over\n1,000'],
+)
+b.set(xlabel='Income beneath the gain ($ thousand)', ylabel='Share with a bound of $1,000 (%)')
+b.grid(axis='y')
+save(f, 'survey')
+
 with open('numbers.tex', 'w') as f:
     for k, v in M.items():
         assert re.fullmatch('[A-Za-z]+', k), k

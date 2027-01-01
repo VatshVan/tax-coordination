@@ -1,5 +1,7 @@
 # Price files may not be redistributed (see code/data/get_prices.py)
 code/data/*.csv
+# Survey files, downloaded by code/data/get_survey.py
+code/data/scf/
 # Written by code/figures.py
 code/output/
 __pycache__/
