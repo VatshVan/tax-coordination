@@ -872,6 +872,42 @@ b.set(xlabel='Income beneath the gain ($ thousand)', ylabel='Share with a bound 
 b.grid(axis='y')
 save(f, 'survey')
 
+# 16 re-planning
+RP = pd.read_csv(R + 'replanning.csv.gz')
+RP = RP.pivot(
+    index=['status', *K, 'setting', 'tax', 'sample'], columns='planner', values='improvement'
+).reset_index()
+RP['again'], RP['ahead'] = RP['re-planned'] - RP.fixed, RP.anticipating - RP.fixed
+SETTINGS = {
+    'main': 'Main assumptions',
+    'forecast too high': 'Legacy forecast 5 points too high',
+    'forecast too low': 'Legacy forecast 5 points too low',
+    'wages halve': 'Wages halve unexpectedly',
+    'wages rise by half': 'Wages rise by half unexpectedly',
+}
+rp = lambda st, setting, sample='simulated', tax='household': RP[
+    (RP.status == st) & (RP.setting == setting) & (RP['sample'] == sample) & (RP.tax == tax)
+]
+with open('tab_replan.tex', 'w') as f:
+    for i, (st, t) in enumerate((('single', 'Single'), ('joint', 'Married, joint'))):
+        f.write(('\\addlinespace\n' if i else '') + '\\multicolumn{7}{l}{\\emph{%s}} \\\\\n' % t)
+        for k, n in SETTINGS.items():
+            q, h = rp(st, k), rp(st, k, 'historical')
+            line = [num(q.fixed.mean()), cell(by(q, 'again')), cell(by(q, 'ahead')), num(h.again.mean())]
+            f.write(n + ' & ' + ' & '.join(line) + ' \\\\\n')
+for st, t in (('single', 's'), ('joint', 'j')):
+    for k, n in (('main', 'main'), ('wages halve', 'fall'), ('wages rise by half', 'rise')):
+        q = rp(st, k)
+        M['R' + t + n] = approx(q.again.mean())
+        M['R' + t + n + 'pct'] = pct(q.again.mean() / q.fixed.mean())
+    M['R' + t + 'ahead'] = approx((rp(st, 'main').ahead - rp(st, 'main').again).mean())
+    for c, n in (('fixed', 'Fixed'), ('re-planned', 'Again')):
+        M['R' + t + 'bracket' + n] = num(rp(st, 'main')[c].mean() - rp(st, 'main', tax='flat')[c].mean())
+    changed = pd.read_csv(R + 'replanning.csv.gz').query(
+        "status == @st and setting == 'main' and tax == 'household' and sample == 'simulated' and planner == 're-planned'"
+    )
+    M['R' + t + 'changed'] = pct(changed.changed.mean())
+
 with open('numbers.tex', 'w') as f:
     for k, v in M.items():
         assert re.fullmatch('[A-Za-z]+', k), k
