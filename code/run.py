@@ -9,6 +9,7 @@ from experiments import (  # noqa: E402
     accuracy,
     examples,
     extensions,
+    integer_program,
     large,
     main_design,
     replanning,
@@ -33,6 +34,7 @@ EXPERIMENTS = {  # approximate minutes on 11 cores
     'survey': survey.run,
     'replanning': replanning.run,
     'scale': scale.run,
+    'integer': integer_program.run,
 }
 
 if __name__ == '__main__':

@@ -955,6 +955,58 @@ M['Zipsec'], M['Zalgsecb'] = (
 M['Zfill'], M['Zexact'] = f"{F17.loc[256]['fill'].mean():.0f}", f"{F17.loc[256]['exact, lots'].mean():.0f}"
 M['Zlimit'] = f"{(I17.loc[256]['algorithm'] - I17.loc[256]['algorithm, no limit']).mean():.1f}"
 
+# 18 integer program for all lots
+NEW, OLD = pd.read_csv(R + 'integer.csv.gz'), pd.read_csv(R + 'large_test.csv.gz')
+key = ['seed', 'holdings', 'accounts', 'path']
+old = OLD.pivot(index=key, columns='method', values='deadline').reset_index()
+both = NEW.merge(old, on=key)
+points = lambda q, a, b: (1e4 * (q[a] - q[b]) / q.initial).groupby(q.seed).mean()
+CZ = pd.read_csv(R + 'integer_size.csv').merge(
+    SA[SA.planner == 'algorithm'][['seed', 'lots', 'sample', 'gain']], on=['seed', 'lots', 'sample']
+)
+runs = NEW.drop_duplicates(['part', 'seed', 'holdings', 'accounts'])
+with open('tab_integer.tex', 'w') as f:
+    for part, base, n, letter in (
+        ('A', 'timing', 'A. 32 or 64 lots', 'a'),
+        ('B', 'timing_or_loss', 'B. 48 lots, staggered losses', 'b'),
+    ):
+        line = [n]
+        for late, tag in ((False, 'sim'), (True, 'hist')):
+            q = both[(both.part == part) & ((both.path >= 64) == late)]
+            d = points(q, 'deadline', 'balanced')
+            line += [
+                one(points(q, 'deadline', base).mean()),
+                one(points(q, 'balanced', base).mean()),
+                cell(boot(d), one),
+            ]
+            M['I' + letter + tag] = f'{abs(d.mean()):.1f}'
+        line.append(f"{runs[runs.part == part].seconds.mean():.1f}")
+        f.write(' & '.join(line) + ' \\\\\n')
+        q = both[(both.part == part) & (both.path < 64)]
+        sd = (
+            lambda a: (1e4 * (q[a] - q[base]) / q.initial)
+            .groupby([q.seed, q.holdings, q.accounts])
+            .std()
+            .mean()
+        )
+        M['I' + letter + 'sd'], M['I' + letter + 'sdold'] = f"{sd('deadline'):.0f}", f"{sd('balanced'):.0f}"
+    for lots in SIZES:
+        line = [f'C. {lots} lots']
+        for sample in ('simulated', 'historical'):
+            q = CZ[(CZ.lots == lots) & (CZ['sample'] == sample)]
+            line += [one(q.integer.mean()), one(q.gain.mean()), cell(boot(q.integer - q.gain), one)]
+        line.append(f"{runs[(runs.part == 'C') & (runs.holdings == lots // 4)].seconds.mean():.1f}")
+        f.write(' & '.join(line) + ' \\\\\n')
+check = pd.read_csv(R + 'integer_check.csv')
+assert (check.bound > check.best - 0.02).all()
+M['Icases'] = f'{len(check):,}'
+M['Iright'], M['Iloss'] = (
+    pct((check.best - check.value < 1).mean()),
+    f'{(check.best - check.value).mean():.0f}',
+)
+M['Igap'], M['Igapmax'] = f'{runs.gap.mean():.1f}', f'{runs.gap.max():.1f}'
+M['Isecmax'], M['Iseclarge'] = f'{runs.seconds.max():.0f}', f"{runs[runs.holdings == 64].seconds.mean():.0f}"
+
 with open('numbers.tex', 'w') as f:
     for k, v in M.items():
         assert re.fullmatch('[A-Za-z]+', k), k
