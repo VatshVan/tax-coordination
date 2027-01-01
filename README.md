@@ -1,6 +1,6 @@
-# When does coordinating sales across a household's tax bill pay?
+# When does spreading tax-lot sales across tax years pay?
 
-Code, results and machine-checked proofs for the working paper *When Does Coordinating Sales Across a Household's Tax Bill Pay? Tax Brackets and Planning Noise in Taxable Portfolio Transitions* by Vatsh Van (2027).
+Code, results and machine-checked proofs for the working paper *When Does Spreading Tax-Lot Sales Across Tax Years Pay? Tax Brackets and Planning Noise in Taxable Portfolio Transitions* by Vatsh Van (2027).
 
 An investor who replaces an appreciated portfolio must realize its gains. Selling everything at once can push the gains through several tax brackets. Spreading the sales over a few tax years can avoid this, but keeps the investor in the old portfolio for longer. The study measures how much of the value of spreading comes from the brackets, who can benefit, and how close simple rules come to an optimizer.
 
@@ -48,9 +48,9 @@ Nothing needs to be downloaded for this. Two tests need price data and are skipp
 ## Citation
 
 ```bibtex
-@unpublished{van2027coordinating,
+@unpublished{van2027spreading,
   author = {Van, Vatsh},
-  title  = {When Does Coordinating Sales Across a Household's Tax Bill Pay?
+  title  = {When Does Spreading Tax-Lot Sales Across Tax Years Pay?
             Tax Brackets and Planning Noise in Taxable Portfolio Transitions},
   year   = {2027},
   note   = {Working paper}
