@@ -57,6 +57,10 @@ Nothing needs to be downloaded for this. Two tests need price data and are skipp
 }
 ```
 
+## License
+
+Copyright 2027 Vatsh Van. Licensed under the [Apache License 2.0](LICENSE). Price and survey data are not part of this repository and remain under the terms of their providers.
+
 ## Disclaimer
 
 The tax rules are a stylized model of US federal rules for 2026 and one flat state tax. They are for research and are not tax or investment advice.
