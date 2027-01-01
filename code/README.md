@@ -29,7 +29,7 @@ The historical replays need daily prices, which may not be redistributed. Downlo
 
 ```bash
 python run.py single 11            # one experiment, with 11 worker processes
-python run.py all 11               # everything, about an hour and a half
+python run.py all 11               # everything, about two hours
 ```
 
 | Experiment | Contents |
@@ -44,8 +44,9 @@ python run.py all 11               # everything, about an hour and a half
 | `examples` | Two explanatory figures |
 | `survey` | The tax-saving bound for US households. Run `python data/get_survey.py` first (36 MB) |
 | `replanning` | A schedule fixed at the start against one chosen again each year (about 30 minutes) |
+| `scale` | Algorithm 1 at 32 to 256 lots: run time, performance, and errors against an integer program (about 25 minutes) |
 
-`python -m experiments.large_report` tests the recorded predictions about large portfolios, and `python -m experiments.replanning_report` those about re-planning.
+`python -m experiments.large_report` tests the recorded predictions about large portfolios, and `python -m experiments.replanning_report` those about re-planning, and `python -m experiments.scale_report` those about size.
 
 Random draws use NumPy's PCG64 generator seeded with `[stream, seed, purpose]`, so every case can be regenerated alone. `tests/test_results.py` does this for two cases.
 

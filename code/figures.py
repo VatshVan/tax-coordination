@@ -601,7 +601,7 @@ save(f, 'theory')
 M['corS'], M['corJ'] = (f'{c:.2f}' for c in cor)
 
 # 7b different schedules by year
-f, ax = plt.subplots(1, 2, figsize=(6.4, 2.7), layout='constrained')
+f, ax = plt.subplots(1, 2, figsize=(6.4, 2.4), layout='constrained')
 for b, st, t in ((ax[0], 'single', '(a) Single'), (ax[1], 'joint', '(b) Married, joint')):
     for sc, mult, c, m, l in (
         ('wage_fall', 0.5, BLUE, 'o', 'Wages fall'),
@@ -907,6 +907,53 @@ for st, t in (('single', 's'), ('joint', 'j')):
         "status == @st and setting == 'main' and tax == 'household' and sample == 'simulated' and planner == 're-planned'"
     )
     M['R' + t + 'changed'] = pct(changed.changed.mean())
+
+# 17 size, run time and sources of error
+SA, SB = pd.read_csv(R + 'scale_size.csv'), pd.read_csv(R + 'scale_sources.csv')
+SIZES = (32, 64, 128, 256)
+wide = lambda d, sample: d[d['sample'] == sample].pivot(
+    index=['lots', 'seed'], columns='planner', values='gain'
+)
+A17, H17, F17, I17 = wide(SA, 'simulated'), wide(SA, 'historical'), wide(SB, 'fresh'), wide(SB, 'selection')
+for d in (F17, I17):
+    d['grouping'], d['remaining'] = d['exact, lots'] - d['exact, groups'], d['exact, groups'] - d['algorithm']
+    d['search'] = d['algorithm'] - d['rounded']
+secs = lambda d, planner, lots, c: d[(d.planner == planner) & (d.lots == lots)][c].dropna().mean()
+with open('tab_scale.tex', 'w') as f:
+    line = lambda n, c: f.write(n + ' & ' + ' & '.join(c(k) for k in SIZES) + ' \\\\\n')
+    part = lambda t: f.write('\\multicolumn{9}{l}{\\emph{%s}} \\\\\n' % t)
+    mean = lambda d, c: lambda k: cell(boot(d.loc[k][c]), one)
+    part('A. Portfolios with long-term gains, short-term gains and losses')
+    line('Algorithm~\\ref{alg:main}', mean(A17, 'algorithm'))
+    line('Bracket fill', mean(A17, 'fill'))
+    line('Algorithm~\\ref{alg:main}, historical replays', mean(H17, 'algorithm'))
+    line('Seconds, Algorithm~\\ref{alg:main}', lambda k: f"{secs(SA, 'algorithm', k, 'total'):.0f} & ")
+    f.write('\\addlinespace\n')
+    part('B. Long-term gains only')
+    line('Integer program, lots', mean(F17, 'exact, lots'))
+    line('Integer program, groups', mean(F17, 'exact, groups'))
+    line('Algorithm~\\ref{alg:main}', mean(F17, 'algorithm'))
+    line('Best rounded plan, no local search', mean(F17, 'rounded'))
+    line('Bracket fill', mean(F17, 'fill'))
+    line('Seconds, integer program, lots', lambda k: f"{secs(SB, 'exact, lots', k, 'seconds'):.1f} & ")
+    line('Seconds, Algorithm~\\ref{alg:main}', lambda k: f"{secs(SB, 'algorithm', k, 'seconds'):.0f} & ")
+    f.write('\\addlinespace\n')
+    part('C. Shortfall of Algorithm~\\ref{alg:main} on the paths used for selection, portfolios of part B')
+    line('Grouping', mean(I17, 'grouping'))
+    line('Remaining, after local search', mean(I17, 'remaining'))
+    line('Recovered by local search', mean(I17, 'search'))
+lead = F17['exact, lots'] - F17['algorithm']
+lead = [lead.loc[k].mean() for k in SIZES]
+M['Zleadlo'], M['Zleadhi'] = f'{min(lead):.0f}', f'{max(lead):.0f}'
+M['Zgap'] = f'{SB.gap.max():.0f}'
+M['Zalgsec'] = f"{secs(SA, 'algorithm', 256, 'total'):.0f}"
+M['Zalgmax'] = f"{SA[(SA.planner == 'algorithm') & (SA.lots == 256)].total.max():.0f}"
+M['Zipsec'], M['Zalgsecb'] = (
+    f"{secs(SB, 'exact, lots', 256, 'seconds'):.1f}",
+    f"{secs(SB, 'algorithm', 256, 'seconds'):.0f}",
+)
+M['Zfill'], M['Zexact'] = f"{F17.loc[256]['fill'].mean():.0f}", f"{F17.loc[256]['exact, lots'].mean():.0f}"
+M['Zlimit'] = f"{(I17.loc[256]['algorithm'] - I17.loc[256]['algorithm, no limit']).mean():.1f}"
 
 with open('numbers.tex', 'w') as f:
     for k, v in M.items():

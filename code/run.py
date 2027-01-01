@@ -5,7 +5,7 @@ import sys
 
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 os.environ.setdefault('OMP_NUM_THREADS', '1')
-from experiments import (
+from experiments import (  # noqa: E402
     accuracy,
     examples,
     extensions,
@@ -13,8 +13,9 @@ from experiments import (
     main_design,
     replanning,
     robustness,
+    scale,
     survey,
-)  # noqa: E402
+)
 
 EXPERIMENTS = {  # approximate minutes on 11 cores
     'single': main_design.single,
@@ -31,6 +32,7 @@ EXPERIMENTS = {  # approximate minutes on 11 cores
     'large_test': large.test_set,  # 15, 30
     'survey': survey.run,
     'replanning': replanning.run,
+    'scale': scale.run,
 }
 
 if __name__ == '__main__':
