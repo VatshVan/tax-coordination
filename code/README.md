@@ -17,8 +17,8 @@ python figures.py                  # every table, figure and number in the paper
 | `taxcoord/tax.py` | Household tax (single or joint, wages by year, dividends, Medicare premiums) and flat taxes |
 | `taxcoord/schedule.py` | Value of a schedule, simple rules, exact optimizer, matched flat tax |
 | `taxcoord/markets.py`, `portfolios.py`, `dates.py` | Return paths, random portfolios, trade dates |
-| `taxcoord/integer.py` | Integer program for portfolios of any size, with a proven bound |
-| `lotsearch/` | The method for many lots (Algorithm 1). `optimizer.py` is the entry point |
+| `taxcoord/integer.py` | The method for large portfolios: an integer program with a proven bound |
+| `lotsearch/` | The heuristic that weighs risk (Algorithm 1, Appendix A). `optimizer.py` is the entry point |
 | `experiments/` | One module for each group of experiments |
 | `protocols/` | Designs and predictions written before the runs |
 | `results/` | Saved results |
@@ -69,4 +69,12 @@ best = schedule.optimal(case, household, plan)                # date of sale of 
 gain = (schedule.evaluate(case, household, best, *test)['deadline']
         - schedule.evaluate(case, household, schedule.timing_rule(case), *test)['deadline'])
 print(best[0], gain.mean())
+```
+
+Enumeration is limited to a few lots. For larger portfolios use the integer program, which also returns an upper bound on the mean value of every schedule:
+
+```python
+from taxcoord import integer
+
+dates, value, bound = integer.solve(case, household, *plan)
 ```

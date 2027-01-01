@@ -46,7 +46,7 @@ WAGES, GAINS = (20000, 55000, 90000, 130000, 185000, 250000), (30000, 75000, 150
 comma = mpl.ticker.FuncFormatter(lambda v, _: f'{v:,.0f}'.replace('-', '−'))
 
 
-def boot(s):
+def boot(s, rng=rng):
     s = np.asarray(s, float)
     b = s[rng.integers(len(s), size=(10000, len(s)))].mean(1)
     return s.mean(), *np.quantile(b, [0.025, 0.975])
@@ -388,12 +388,18 @@ def pan(md, base, stag, m, hist):
     q = P[((P.holdings == 12) == stag) & ((P.path >= 64) == hist) & P.method.isin([md, base])].copy()
     q['bp'] = 1e4 * q[m] / q.initial
     q = q.pivot(index=I, columns='method', values='bp')
-    return boot((q[md] - q[base]).dropna().groupby('seed').mean())
+    own = {'rng': np.random.default_rng(12)} if md == 'integer' else {}
+    return boot((q[md] - q[base]).dropna().groupby('seed').mean(), **own)
 
 
+IP = pd.read_csv(R + 'integer.csv.gz').query("part != 'C'").assign(method='integer')
+P = pd.concat(
+    [P, IP[['seed', 'holdings', 'accounts', 'method', 'path', 'liquid', 'deadline', 'tax', 'initial']]]
+)
 rows = [
-    ('balanced', 'Optimizer, balanced paths'),
-    ('independent', 'Optimizer, independent paths'),
+    ('integer', 'Integer program'),
+    ('balanced', 'Algorithm~\\ref{alg:main}, balanced paths'),
+    ('independent', 'Algorithm~\\ref{alg:main}, independent paths'),
     ('fill', 'Bracket fill'),
     ('even', 'Even split'),
     ('now', 'Sell now'),
@@ -778,20 +784,26 @@ ax[1].set(
 save(f, 'beliefs')
 
 # 14 larger portfolios
-f, ax = plt.subplots(1, 2, figsize=(6.4, 2.6), layout='constrained', sharey=True)
+f, ax = plt.subplots(1, 2, figsize=(6.4, 2.9), layout='constrained', sharey=True)
 for b, stag, t in ((ax[0], False, '(a) 32 or 64 lots'), (ax[1], True, '(b) Staggered losses')):
     for k, c, m, dy, l in (
         (0, BLUE, 'o', -0.13, 'Simulated paths'),
         (1, ORANGE, 's', 0.13, 'Historical replays'),
     ):
-        err(b, np.arange(4) + dy, [pp[stag, md][k] for md, _ in rows[:4]], True, fmt=m, color=c, label=l)
+        err(b, np.arange(5) + dy, [pp[stag, md][k] for md, _ in rows[:5]], True, fmt=m, color=c, label=l)
     b.axvline(0, color=GREY, lw=0.8)
     b.grid(axis='x')
     b.set(title=t, xlabel='Basis points over the timing rule')
     b.xaxis.set_major_formatter(comma)
 ax[0].set(
-    yticks=range(4),
-    yticklabels=['Optimizer,\nbalanced paths', 'Optimizer,\nindependent paths', 'Bracket fill', 'Even split'],
+    yticks=range(5),
+    yticklabels=[
+        'Integer program',
+        'Algorithm 1,\nbalanced paths',
+        'Algorithm 1,\nindependent paths',
+        'Bracket fill',
+        'Even split',
+    ],
 )
 ax[0].invert_yaxis()
 f.legend(*ax[0].get_legend_handles_labels(), loc='outside lower center', ncols=2)
@@ -1004,6 +1016,13 @@ M['Iright'], M['Iloss'] = (
     pct((check.best - check.value < 1).mean()),
     f'{(check.best - check.value).mean():.0f}',
 )
+for part, letter in (('A', 'a'), ('B', 'b')):
+    q = both[(both.part == part) & (both.path < 64)]
+    M['I' + letter + 'fill'] = f"{points(q, 'deadline', 'fill').mean():.1f}"
+for stag, letter in ((False, 'a'), (True, 'b')):
+    M['I' + letter + 'gain'], M['I' + letter + 'gainhist'] = (
+        f'{pp[stag, "integer"][k][0]:.0f}' for k in (0, 1)
+    )
 M['Igap'], M['Igapmax'] = f'{runs.gap.mean():.1f}', f'{runs.gap.max():.1f}'
 M['Isecmax'], M['Iseclarge'] = f'{runs.seconds.max():.0f}', f"{runs[runs.holdings == 64].seconds.mean():.0f}"
 
