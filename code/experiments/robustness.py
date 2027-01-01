@@ -204,7 +204,9 @@ def later_sale(job):
 
 def uncertain_sale(job):
     case, house, r, plan, test = start(job, TWO)
-    sc, rule = s.optimal(case, house, plan), s.timing_rule(case)
+    rule = s.timing_rule(case)
+    flat = s.matched_flat(case, house, *markets.expected(job[5]))
+    chosen = [(t, s.optimal(case, t, plan)) for t in (house, flat)]
     mu = markets.DEST_RETURN
     s2 = np.log(1 + (markets.VOL[3] / (1 + mu)) ** 2)
     rows = []
@@ -213,14 +215,10 @@ def uncertain_sale(job):
             np.exp((np.log(1 + mu) - s2 / 2) * n + np.sqrt(s2 * n) * r(5).standard_normal(400))
             / (1 + mu) ** n
         )
-        d = [
-            (
-                s.value_if_held(case, house, sc, *test, n, surprise=q)
-                - s.value_if_held(case, house, rule, *test, n, surprise=q)
-            )[0]
-            for q in (1.0, k)
-        ]
-        rows.append((*job, n, d[0].mean(), d[1].mean(), d[1].std(), (d[1] < -0.01).mean()))
+        held = lambda t, sc, q: s.value_if_held(case, t, sc, *test, n, surprise=q)[0]
+        d, flat_d = ([held(t, sc, q) - held(t, rule, q) for q in (1.0, k)] for t, sc in chosen)
+        bracket = (d[0] - flat_d[0]).mean(), (d[1] - flat_d[1]).mean()
+        rows.append((*job, n, d[0].mean(), d[1].mean(), d[1].std(), (d[1] < -0.01).mean(), *bracket))
     return rows
 
 
@@ -322,7 +320,12 @@ def run(workers):
     go(other_markets, cases(24), 'markets', 'level improvement behind')
     go(risk_aversion, cases(24), 'risk', 'level improvement sd behind')
     go(later_sale, cases(24), 'later_sale', 'level household flat')
-    go(uncertain_sale, cases(24), 'uncertain_sale', 'level fixed random sd behind')
+    go(
+        uncertain_sale,
+        cases(24),
+        'uncertain_sale',
+        'level fixed random sd behind fixed_bracket random_bracket',
+    )
     go(parts_of_lots, cases(12), 'parts', 'whole parts fill')
     go(
         size,

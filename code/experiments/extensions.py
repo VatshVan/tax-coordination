@@ -2,7 +2,6 @@
 
 from itertools import product
 
-import numpy as np
 
 from taxcoord import markets, portfolios as pf, schedule as s
 from taxcoord.dates import CAL
@@ -23,7 +22,7 @@ def planning_paths(job):
     test = markets.draws(r(0), 400, adv)
     rule = s.timing_rule(case)
     for tax in (house, flat):
-        sale = lambda sc, p: s.value_if_held(case, tax, sc, *p, 1, growth=1.0)
+        sale = lambda sc, p, c='after': s.value_if_held(case, tax, sc, *p, 1, growth=1.0, character=c)
         base = s.evaluate(case, tax, rule, *test)
         gain_of = lambda sc: (s.evaluate(case, tax, sc, *test)['deadline'] - base['deadline']).mean()
         for n in PATHS:
@@ -60,6 +59,10 @@ def planning_paths(job):
             )
         best = every[int(sale(every, plan).mean(1).argmax())][None]
         rows.append((*job, tax.name, 'next_year', 32, True, (sale(best, test) - sale(rule, test)).mean()))
+        # Only the tax year changes: the schedule and the character of the gains are those of a sale at the deadline
+        same = s.optimal(case, tax, plan, 'liquid')
+        moved = (sale(same, test, 'deadline') - sale(rule, test, 'deadline')).mean()
+        rows.append((*job, tax.name, 'only_year', 32, True, moved))
     return rows
 
 
@@ -84,7 +87,6 @@ def tax_years(job):
     for k in (2, 3, 4):
         CAL.use(k)
         case = pf.portfolio(seed, gain, short, st)
-        case.lt_from = np.minimum(case.lt_from, k - 1)
         plan, test = markets.draws(rng(st, seed, 1, k), 32, adv), markets.draws(rng(st, seed, 2, k), 200, adv)
         g = lambda tax: (
             s.evaluate(case, tax, s.optimal(case, tax, plan), *test)['deadline']
@@ -125,11 +127,11 @@ def scenario(job):
     case = pf.portfolio(seed, gain, short)
     rows = []
     plan, test = markets.draws(rng(st, seed, 1), 32, adv), markets.draws(rng(st, seed, 2), 200, adv)
-    few = (test[0][:, :48], test[1][:, :48])
     rule = s.timing_rule(case)
     for name, (relative, y, medicare) in SCENARIOS.items():
         house = Household([max(10000, wage * x) for x in relative], status, medicare)
         flat = s.matched_flat(case, house, *markets.expected(adv), y)
+        price = ((1 + y) ** -CAL.t)[:, None, None]  # the rule sees prices without dividends, as the tax does
         v = lambda tax, sc, p: s.evaluate(case, tax, sc, *p, y)['deadline'][0]
         d = [v(t, s.optimal(case, t, plan, dividend=y), test) - v(t, rule, test) for t in (house, flat)]
         rows.append(
@@ -140,7 +142,7 @@ def scenario(job):
                 d[1].mean(),
                 d[0].mean() - d[1].mean(),
                 (d[0] < -0.01).mean(),
-                (v(house, s.bracket_fill(case, house, few[0]), few) - v(house, rule, few)).mean(),
+                (v(house, s.bracket_fill(case, house, test[0] * price), test) - v(house, rule, test)).mean(),
             )
         )
     return rows

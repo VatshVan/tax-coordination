@@ -162,3 +162,45 @@ def test_tighter_rounding_bound():
         d = r.integers(0, 3, n)[r.integers(0, n, n)]
         change = abs(sum(T(g[d == k].sum()) - T(g @ q[:, k]) for k in range(3)))
         assert change <= 0.238 * (g * (1 - q[np.arange(n), d])).sum() + 1e-6
+
+
+def test_more_than_one_year():
+    from datetime import date
+
+    assert not s.long_held(date(2027, 1, 4), date(2028, 1, 4)) and s.long_held(
+        date(2027, 1, 4), date(2028, 1, 5)
+    )
+    assert not s.long_held(date(2027, 3, 1), date(2028, 3, 1))  # 366 days, exactly one year
+    assert s.long_held(date(2027, 3, 1), date(2028, 3, 2)) and not s.long_held(
+        date(2028, 2, 29), date(2029, 2, 28)
+    )
+    assert s.long_held(date(2028, 2, 29), date(2029, 3, 1))
+
+
+def test_sale_on_the_anniversary():
+    """The last purchase is short-term one year after the deadline. Its gain is B (1.08 k^2 - 1) for spending B."""
+    c, h, p = pf.portfolio(1, 150000, 0), Household(55000), markets.expected(0.0)
+    x = s.sell_at_deadline(c)
+    o = s.evaluate(c, h, x, *p)
+    (spent, _), keep = o['bought'][-1], 1 - c.spread
+    short = spent * (1.08 * keep**2 - 1)
+    received = o['units'] * p[1][-1] * 1.08 * keep
+    due = h.tax(2029, short, received - sum(b for b, _ in o['bought']) - short, o['carry'])[0]
+    value = (received - due) / 1.08 - (o['units'] * p[1][-1] - o['deadline'])
+    assert np.allclose(value, s.value_if_held(c, h, x, *p, 1))
+    assert (s.value_if_held(c, h, x, *p, 1, character='after') > s.value_if_held(c, h, x, *p, 1)).all()
+
+
+def test_forced_short_term_sale_is_matched():
+    """With two dates a lot may not qualify in time. The flat tax still matches both policies."""
+    CAL.use(2)
+    try:
+        for k in range(10):
+            c, h, p = pf.portfolio(k, 150000, 2), Household(55000), markets.expected(0.0)
+            assert c.lt_from.max() == 2
+            f = s.matched_flat(c, h, *p)
+            for rule in (s.timing_rule(c), s.sell_now(c)):
+                mine, flat = (s.evaluate(c, t, rule, *p)['tax'][0, 0] for t in (h, f))
+                assert abs(mine - flat) < 0.01
+    finally:
+        CAL.use(3)

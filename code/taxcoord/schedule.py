@@ -24,6 +24,15 @@ class Case:
     spread: float = 0.0  # proportional cost of a trade
 
 
+def long_held(bought, sold):
+    """Whether a purchase has been held for more than one year: the sale comes after the anniversary."""
+    try:
+        anniversary = bought.replace(year=bought.year + 1)
+    except ValueError:  # bought on 29 February
+        anniversary = bought.replace(year=bought.year + 1, day=28)
+    return sold > anniversary
+
+
 def evaluate(case, tax, sched, legacy, dest, dividend=0.0):
     """Returns (S, P) arrays: value at the deadline, value if the destination is then sold, total tax, realized
     short- and long-term gains, and dividends. Growth includes dividends at the yearly yield `dividend`."""
@@ -68,7 +77,7 @@ def evaluate(case, tax, sched, legacy, dest, dividend=0.0):
     for k, (cost, u) in enumerate(bought):
         r = u * price * keep
         receipts = receipts + r
-        if (CAL.days[-1] - CAL.days[k]).days > 366:
+        if long_held(CAL.days[k], CAL.days[-1]):
             late_n = late_n + r - cost
         else:
             late_s = late_s + r - cost
@@ -82,20 +91,30 @@ def evaluate(case, tax, sched, legacy, dest, dividend=0.0):
         dividends=Q,
         carry=out,
         units=units,
-        basis=sum(c for c, _ in bought),
+        bought=bought,
     )
 
 
-def value_if_held(case, tax, sched, legacy, dest, years, growth=1.08, surprise=1.0):
-    """Destination sold in one year, `years` after the deadline, in deadline dollars. `surprise` multiplies its growth."""
+def value_if_held(case, tax, sched, legacy, dest, years, growth=1.08, surprise=1.0, character='anniversary'):
+    """Destination sold in one year, `years` after the deadline, in deadline dollars. `surprise` multiplies its growth.
+
+    `character` sets which purchases are long-term: by the rule on the exact anniversary of the deadline
+    ('anniversary'), all of them, as just after it ('after'), or as on the deadline itself ('deadline')."""
     o = evaluate(case, tax, sched, legacy, dest)
     if years == 0:
         return o['liquid']
     v = o['units'] * dest[-1]
     g = growth**years
-    sale = v * g * surprise * (1 - case.spread)
-    due = tax.tax(CAL.years[-1] + years, 0.0 * sale, sale - o['basis'], o['carry'])[0]
-    return (sale - due) / g - (v - o['deadline'])
+    received = dest[-1] * g * surprise * (1 - case.spread)
+    last = CAL.days[-1]
+    sold = last if character == 'deadline' else last.replace(year=last.year + years)
+    gains = [
+        (u * received - cost, character == 'after' or long_held(d, sold))
+        for d, (cost, u) in zip(CAL.days, o['bought'])
+    ]
+    short, long = (sum([x for x, is_long in gains if is_long == kind], 0.0 * v) for kind in (False, True))
+    due = tax.tax(last.year + years, short, long, o['carry'])[0]
+    return (v * g * surprise * (1 - case.spread) - due) / g - (v - o['deadline'])
 
 
 def all_schedules(lots):
@@ -160,24 +179,27 @@ def even_step(gain, value, is_long, k):
     return sell
 
 
-def _yearly(case, legacy, step):
+def _yearly(case, legacy, step, tax=None):
     P, L = legacy.shape[1], len(case.value)
     out = np.full((1, L, P), CAL.K - 1)
     for p in range(P):
-        left, carried = np.arange(L), 0.0
+        left, carried, losses = np.arange(L), 0.0, 0.0
         for k in range(CAL.K - 1):
             v = legacy[k, p, case.asset[left]] * case.value[left] * (1 - case.spread)
             g = v - case.basis[left]
             pick = step(g, v, case.lt_from[left] <= k, k, carried)
             out[0, left[pick], p] = k
-            net = g[pick].sum() + carried
-            carried = min(0.0, net + 3000) if net < 0 else 0.0
+            if tax is not None and (carried < 0 or g[pick].sum() < 0):
+                long = case.lt_from[left[pick]] <= k
+                gains = g[pick][~long].sum(), g[pick][long].sum()
+                losses = tax.tax(CAL.years[k], *gains, losses)[1]
+                carried = float(sum(losses))
             left = np.delete(left, pick)
     return out
 
 
 def bracket_fill(case, tax, legacy, spill=True):
-    return _yearly(case, legacy, lambda g, v, l, k, c: fill_step(g, v, l, k, c, tax, spill))
+    return _yearly(case, legacy, lambda g, v, l, k, c: fill_step(g, v, l, k, c, tax, spill), tax)
 
 
 def even_split(case, legacy):
@@ -186,8 +208,9 @@ def even_split(case, legacy):
 
 def matched_flat(case, household, legacy, dest, dividend=0.0):
     """Flat rates under which the timing rule and selling now each pay the household's total tax on the first path. If
-    all lots are long-term the short rate is not identified and is set to the long rate. Dividends depend slightly on
-    tax already paid, so the match is iterated."""
+    all lots are long-term the short rate is not identified and is set to the long rate. If the timing rule itself
+    realizes short-term gains, because a lot does not qualify by the deadline, both rates are solved together. Dividends
+    depend slightly on tax already paid, so the match is iterated."""
     run = lambda tax, sc: {
         k: float(np.asarray(v)[0, 0])
         for k, v in evaluate(case, tax, sc, legacy[:, :1], dest[:, :1], dividend).items()
@@ -204,6 +227,10 @@ def matched_flat(case, household, legacy, dest, dividend=0.0):
     flat = household
     for _ in range(6 if dividend else 1):
         a, b = run(flat, rule), run(flat, now)
+        if a['short'] > 1:
+            short, long = np.linalg.solve([[x['short'], x['long'] + x['q']] for x in (a, b)], [t, t0])
+            flat = Flat(short, long)
+            continue
         long = t / (a['long'] + a['q'])
         flat = Flat((t0 - long * (b['long'] + b['q'])) / b['short'] if b['short'] > 1 else long, long)
     return flat

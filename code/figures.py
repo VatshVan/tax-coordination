@@ -225,7 +225,7 @@ for n, nm in ((4, 'Four'), (16, 'Sixteen'), (128, 'Many')):
         M['Nflat' + bn + nm] = approx(val('flat', n, b).mean())
 z = E[E.kind != 'paths'].pivot_table(index=K + ['kind'], columns='tax', values='value').reset_index()
 z['b'] = z.household - z.flat
-for k in ('deadline', 'liquid', 'next_year'):
+for k in ('deadline', 'liquid', 'next_year', 'only_year'):
     M['L' + k.replace('_', '')] = approx(z[z.kind == k].b.mean())
 v = np.array([0.21, 0.18, 0.22, 0.16])
 C = 0.65 * np.outer(v, v) + 0.35 * np.diag(v**2)
